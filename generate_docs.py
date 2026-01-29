@@ -25,11 +25,25 @@ class IDLEDocGenerator:
         draw = ImageDraw.Draw(img)
         
         # Try to load fonts, fallback to default if not available
+        # Check common font locations for cross-platform support
+        font_paths = [
+            "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",  # Linux
+            "/System/Library/Fonts/Supplemental/Arial Bold.ttf",     # macOS
+            "C:\\Windows\\Fonts\\arialbd.ttf"                        # Windows
+        ]
+        
         try:
-            title_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 32)
-            menu_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
-            code_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf", 14)
-        except:
+            # Try to find a suitable font
+            for font_path in font_paths:
+                if os.path.exists(font_path):
+                    title_font = ImageFont.truetype(font_path, 32)
+                    menu_font = ImageFont.truetype(font_path.replace("Bold", ""), 12)
+                    code_font = ImageFont.truetype(font_path.replace("Bold", ""), 14)
+                    break
+            else:
+                # No font found, use default
+                raise IOError("No suitable font found")
+        except (IOError, OSError):
             title_font = ImageFont.load_default()
             menu_font = ImageFont.load_default()
             code_font = ImageFont.load_default()
